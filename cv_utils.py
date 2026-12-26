@@ -3,12 +3,23 @@ from __future__ import annotations
 from typing import Tuple
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 
 def pil_to_cv(img):
     arr = np.array(img.convert("RGB"))
     return cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
+
+
+def box_mask(size, rect):
+    """Filled rectangle mask; corners may be given in any order."""
+    w, h = size
+    x0, y0, x1, y1 = rect
+    x0, x1 = sorted((x0, x1))
+    y0, y1 = sorted((y0, y1))
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rectangle([x0, y0, x1, y1], fill=255)
+    return mask
 
 
 def grabcut_mask(image, rect, iters=5):

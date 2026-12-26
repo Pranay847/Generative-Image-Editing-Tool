@@ -9,11 +9,11 @@ from typing import Optional
 
 import streamlit as st
 from dotenv import load_dotenv
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from hf_client import HFClient
 from transformations import TRANSFORMATIONS
-from cv_utils import grabcut_mask, threshold_mask, face_mask, feather_mask
+from cv_utils import box_mask, grabcut_mask, threshold_mask, face_mask, feather_mask
 
 load_dotenv()
 
@@ -162,8 +162,7 @@ with col_left:
                 x1 = st.slider("x1", 0, w, 3 * w // 4)
                 y1 = st.slider("y1", 0, h, 3 * h // 4)
             if mode == "Box":
-                mask = Image.new("L", (w, h), 0)
-                ImageDraw.Draw(mask).rectangle([x0, y0, x1, y1], fill=255)
+                mask = box_mask((w, h), (x0, y0, x1, y1))
             elif mode == "GrabCut":
                 mask = grabcut_mask(image, (x0, y0, x1, y1))
             elif mode == "Otsu":

@@ -8,7 +8,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from cv_utils import feather_mask, grabcut_mask, threshold_mask  # noqa: E402
+from cv_utils import box_mask, feather_mask, grabcut_mask, threshold_mask  # noqa: E402
 from transformations import TRANSFORMATIONS  # noqa: E402
 
 
@@ -94,3 +94,12 @@ def test_feather_mask_accepts_even_radius_and_keeps_size():
     vals = np.unique(np.array(out))
     assert out.size == (16, 16)
     assert len(vals) > 2  # edges got softened
+
+
+def test_box_mask_accepts_reversed_corners():
+    # Box-mode sliders are independent, so x0 > x1 / y0 > y1 is reachable.
+    a = np.array(box_mask((20, 10), (15, 8, 5, 2)))
+    b = np.array(box_mask((20, 10), (5, 2, 15, 8)))
+    assert a.shape == (10, 20)
+    assert (a == b).all()
+    assert a[5, 10] == 255 and a[0, 0] == 0
