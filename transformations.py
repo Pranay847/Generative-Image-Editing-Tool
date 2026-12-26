@@ -34,73 +34,79 @@ def _quality_suffix(p: str) -> str:
     return f"{p}, ultra detailed, sharp focus, professional photography, 8k"
 
 
+def _gen(kw: dict, seed: bool = False) -> dict:
+    """Pick the UI's generation settings (steps/guidance[/seed]) out of **kw."""
+    keys = ("steps", "guidance", "seed") if seed else ("steps", "guidance")
+    return {k: kw[k] for k in keys if k in kw}
+
+
 # ---------- transformation implementations ----------
 def t_text_to_image(client: HFClient, prompt: str, **kw) -> Image.Image:
-    return client.text_to_image(_quality_suffix(prompt))
+    return client.text_to_image(_quality_suffix(prompt), **_gen(kw, seed=True))
 
 
 def t_style_transfer(client: HFClient, image: Image.Image, prompt: str, style: str = "Van Gogh", **kw) -> Image.Image:
-    return client.image_to_image(image, _style(prompt or "this scene", style), strength=0.7)
+    return client.image_to_image(image, _style(prompt or "this scene", style), strength=0.7, **_gen(kw))
 
 
 def t_object_insertion(client: HFClient, image: Image.Image, mask: Image.Image, prompt: str, **kw) -> Image.Image:
-    return client.inpaint(image, mask, f"add {prompt}, photorealistic, seamless lighting")
+    return client.inpaint(image, mask, f"add {prompt}, photorealistic, seamless lighting", **_gen(kw))
 
 
 def t_object_removal(client: HFClient, image: Image.Image, mask: Image.Image, **kw) -> Image.Image:
-    return client.inpaint(image, mask, "empty background, clean, seamless, photorealistic")
+    return client.inpaint(image, mask, "empty background, clean, seamless, photorealistic", **_gen(kw))
 
 
 def t_background_replace(client: HFClient, image: Image.Image, mask: Image.Image, prompt: str, **kw) -> Image.Image:
-    return client.inpaint(image, mask, f"background of {prompt}, cinematic lighting")
+    return client.inpaint(image, mask, f"background of {prompt}, cinematic lighting", **_gen(kw))
 
 
 def t_colorize(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image.convert("L").convert("RGB"), "vivid color photograph, natural colors", strength=0.5)
+    return client.image_to_image(image.convert("L").convert("RGB"), "vivid color photograph, natural colors", strength=0.5, **_gen(kw))
 
 
 def t_cartoonify(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "Pixar 3D cartoon style, vibrant, smooth shading", strength=0.65)
+    return client.image_to_image(image, "Pixar 3D cartoon style, vibrant, smooth shading", strength=0.65, **_gen(kw))
 
 
 def t_anime(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "anime style, Studio Ghibli, cel shaded, vibrant", strength=0.7)
+    return client.image_to_image(image, "anime style, Studio Ghibli, cel shaded, vibrant", strength=0.7, **_gen(kw))
 
 
 def t_oil_painting(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "classical oil painting, thick brush strokes, canvas texture", strength=0.6)
+    return client.image_to_image(image, "classical oil painting, thick brush strokes, canvas texture", strength=0.6, **_gen(kw))
 
 
 def t_pencil_sketch(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "detailed pencil sketch, graphite, hatching, monochrome", strength=0.7)
+    return client.image_to_image(image, "detailed pencil sketch, graphite, hatching, monochrome", strength=0.7, **_gen(kw))
 
 
 def t_pixel_art(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "8-bit pixel art, retro game style, limited palette", strength=0.7)
+    return client.image_to_image(image, "8-bit pixel art, retro game style, limited palette", strength=0.7, **_gen(kw))
 
 
 def t_watercolor(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "watercolor painting, soft washes, paper texture", strength=0.6)
+    return client.image_to_image(image, "watercolor painting, soft washes, paper texture", strength=0.6, **_gen(kw))
 
 
 def t_cyberpunk(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "cyberpunk neon cityscape, blade runner, rain, holograms", strength=0.65)
+    return client.image_to_image(image, "cyberpunk neon cityscape, blade runner, rain, holograms", strength=0.65, **_gen(kw))
 
 
 def t_relight(client: HFClient, image: Image.Image, prompt: str = "golden hour", **kw) -> Image.Image:
-    return client.image_to_image(image, f"relit with {prompt} lighting, dramatic shadows", strength=0.45)
+    return client.image_to_image(image, f"relit with {prompt} lighting, dramatic shadows", strength=0.45, **_gen(kw))
 
 
 def t_season_swap(client: HFClient, image: Image.Image, prompt: str = "winter snow", **kw) -> Image.Image:
-    return client.image_to_image(image, f"transformed to {prompt}, photorealistic", strength=0.55)
+    return client.image_to_image(image, f"transformed to {prompt}, photorealistic", strength=0.55, **_gen(kw))
 
 
 def t_age_progression(client: HFClient, image: Image.Image, prompt: str = "older", **kw) -> Image.Image:
-    return client.image_to_image(image, f"portrait, made {prompt}, realistic skin, detailed", strength=0.5)
+    return client.image_to_image(image, f"portrait, made {prompt}, realistic skin, detailed", strength=0.5, **_gen(kw))
 
 
 def t_upscale_enhance(client: HFClient, image: Image.Image, **kw) -> Image.Image:
-    return client.image_to_image(image, "ultra high resolution, sharp, denoised, enhanced details", strength=0.3)
+    return client.image_to_image(image, "ultra high resolution, sharp, denoised, enhanced details", strength=0.3, **_gen(kw))
 
 
 # ---------- registry ----------

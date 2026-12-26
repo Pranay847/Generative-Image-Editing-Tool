@@ -103,3 +103,39 @@ def test_box_mask_accepts_reversed_corners():
     assert a.shape == (10, 20)
     assert (a == b).all()
     assert a[5, 10] == 255 and a[0, 0] == 0
+
+
+class KwClient(FakeClient):
+    """FakeClient that also records the generation kwargs each call received."""
+
+    def __init__(self):
+        super().__init__()
+        self.kws = []
+
+    def text_to_image(self, prompt, **kw):
+        self.kws.append(kw)
+        return super().text_to_image(prompt, **kw)
+
+    def image_to_image(self, image, prompt, strength=0.6, **kw):
+        self.kws.append(kw)
+        return super().image_to_image(image, prompt, strength=strength, **kw)
+
+    def inpaint(self, image, mask, prompt, **kw):
+        self.kws.append(kw)
+        return super().inpaint(image, mask, prompt, **kw)
+
+
+def test_advanced_settings_reach_the_client():
+    # app.py passes steps/guidance/seed from "Advanced settings"; they used to be dropped.
+    for key, t in TRANSFORMATIONS.items():
+        client = KwClient()
+        args = {"prompt": "p", "style": "Monet", "steps": 12, "guidance": 3.5, "seed": 7}
+        if t.needs_image:
+            args["image"] = Image.new("RGB", (8, 8))
+        if t.needs_mask:
+            args["mask"] = Image.new("L", (8, 8), 255)
+        t.run(client, **args)
+        kw = client.kws[0]
+        assert kw["steps"] == 12 and kw["guidance"] == 3.5, key
+        assert kw.get("seed") == (7 if key == "text2img" else None), key
+        assert "style" not in kw, key
