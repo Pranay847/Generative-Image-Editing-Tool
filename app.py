@@ -84,6 +84,9 @@ st.markdown(
 )
 
 
+HISTORY_LIMIT = 8  # "Recent creations" thumbnails kept in session state
+
+
 def _init_state():
     st.session_state.setdefault("result", None)
     st.session_state.setdefault("result_label", None)
@@ -245,6 +248,7 @@ if generate:
         st.session_state.result = result
         st.session_state.result_label = xform.label
         st.session_state.history.insert(0, (xform.label, result))
+        del st.session_state.history[HISTORY_LIMIT:]  # only these are ever shown
         st.rerun()
     except Exception as e:
         st.error(f"Generation failed: {e}")
@@ -254,6 +258,6 @@ if st.session_state.history:
     st.divider()
     st.markdown("#### 🕘 Recent creations")
     cols = st.columns(4)
-    for i, (label, img) in enumerate(st.session_state.history[:8]):
+    for i, (label, img) in enumerate(st.session_state.history[:HISTORY_LIMIT]):
         with cols[i % 4]:
             st.image(img, caption=label, width="stretch")
